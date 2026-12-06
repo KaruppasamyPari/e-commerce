@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { api, money, media, type Product } from "../../../shared/client";
 import { useStore } from "./store";
+import { Campaign, campaignPhotos } from "./Campaign";
 export function Panel({
   title,
   close,
@@ -162,37 +163,16 @@ export function Home() {
     .slice(0, 4);
   return (
     <>
-      <section className="hero">
-        <div>
-          <p className="kicker">THE COASTAL EDIT</p>
-          <h1>
-            Quiet forms.
-            <br />
-            <em>Everyday ease.</em>
-          </h1>
-          <p>
-            Relaxed silhouettes, natural textures, and pieces
-            <br className="desk" /> that move at your pace.
-          </p>
-          <Link
-            className="creamBtn"
-            to={
-              s.products.some((p) => p.collection.name === "Coastal Forms")
-                ? "/collection/Coastal Forms"
-                : "/shop"
-            }
-          >
-            Explore the collection
-          </Link>
-        </div>
-        <span className="heroCaption">
-          COASTAL FORMS &nbsp; / &nbsp; SELVEDGE STUDIO
-        </span>
-      </section>
-      <section className="container block">
+      <Campaign />
+      <nav className="category-rail" aria-label="Shop by category">
+        <Link to="/shop">Shop all</Link>
+        {[...new Set(s.products.map(p => p.category.name))].map(category =>
+          <Link key={category} to={"/shop?category=" + encodeURIComponent(category)}>{category}</Link>)}
+      </nav>
+      <section className="container block arrivals">
         <div className="heading">
           <div>
-            <p className="kicker">FRESH FROM THE STUDIO</p>
+
             <h2>New arrivals</h2>
           </div>
           <Link className="under" to="/shop">
@@ -225,7 +205,7 @@ export function Home() {
             const p = s.products.find((p) => p.collection.name === c)!;
             return (
               <Link key={c} to={"/collection/" + c}>
-                <img loading="lazy" src={media(p.front)} alt={p.name} />
+                <img loading="lazy" src={campaignPhotos[c] || media(p.front)} alt="" />
                 <div className="edit-title"><small>{c}</small><h3>{occasions[c] || c}</h3></div>
               </Link>
             );
@@ -233,7 +213,7 @@ export function Home() {
         </div>
       </section>
       <section className="container block">
-        <p className="kicker">STUDIO SELECTION</p>
+        
         <h2>Featured pieces</h2>
         <div className="gridCards">
           {s.products.slice(-4).map((p) => (
@@ -286,7 +266,7 @@ export function Shop({ wishlist = false }: { wishlist?: boolean }) {
   );
   return (
     <section className="container block">
-      <p className="kicker">SELVEDGE STUDIO</p>
+      {name && campaignPhotos[name] && <img className="edit-banner" src={campaignPhotos[name]} alt="" />}
       <h1>{wishlist ? "Your wishlist" : name || (val("sale") ? "Sale" : "Shop all pieces")}</h1>
       {name && items[0] && <div className="collection-story">
         <img src={media(items[0].detail)} alt={items[0].name + " fabric detail"} />
